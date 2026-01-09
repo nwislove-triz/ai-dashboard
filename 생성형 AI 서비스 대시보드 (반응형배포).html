@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>생성형 AI 서비스 대시보드</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 12px;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .controls {
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .services-grid {
+            padding: 30px 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            flex: 1;
+        }
+        
+        .service-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        
+        .service-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border-color: #667eea;
+            transform: translateY(-4px);
+        }
+        
+        .service-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .service-info {
+            width: 100%;
+            min-width: 0;
+        }
+        
+        .service-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+        }
+        
+        .service-company {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 12px;
+        }
+        
+        .service-actions {
+            display: flex;
+            flex-direction: row;
+            gap: 12px;
+            width: 100%;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-flex;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        
+        .btn-detail {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #dee2e6;
+        }
+        
+        .btn-detail:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .btn-visit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-visit:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            margin: 40px auto;
+            position: relative;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 32px;
+            cursor: pointer;
+            color: #6c757d;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .modal-close:hover {
+            background: #f8f9fa;
+        }
+        
+        .modal-header {
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+        
+        .modal-company {
+            font-size: 16px;
+            color: #6c757d;
+        }
+        
+        .modal-section {
+            margin-bottom: 20px;
+        }
+        
+        .modal-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .modal-section p {
+            font-size: 15px;
+            color: #212529;
+            line-height: 1.6;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .stats {
+            padding: 16px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 14px;
+            color: #6c757d;
+            text-align: center;
+        }
+        
+        .new-badge {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 1024px) {
+            .services-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                padding: 20px 30px;
+                gap: 18px;
+            }
+            
+            .header {
+                padding: 18px 30px;
+            }
+            
+            .header h1 {
+                font-size: 26px;
+            }
+            
+            .controls {
+                padding: 16px 30px;
+                gap: 16px;
+            }
+            
+            .search-box {
+                min-width: 200px;
+            }
+            
+            select {
+                min-width: 180px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+                padding: 15px 10px;
+                gap: 12px;
+            }
+            
+            .service-card {
+                flex-direction: row;
+                align-items: center;
+                padding: 8px;
+                width: 100%;
+                overflow: hidden;
+                gap: 6px;
+            }
+            
+            .service-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+                flex-shrink: 0;
+                min-width: 36px;
+            }
+            
+            .service-info {
+                flex: 1;
+                width: auto;
+                min-width: 0;
+                overflow: hidden;
+            }
+            
+            .service-name {
+                font-size: 14px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                margin-bottom: 2px;
+                font-weight: 600;
+            }
+            
+            .service-company {
+                font-size: 11px;
+                margin-bottom: 0;
+            }
+            
+            .service-actions {
+                flex-direction: row;
+                width: auto;
+                gap: 4px;
+                flex-shrink: 0;
+                align-items: center;
+            }
+            
+            .btn {
+                flex: none;
+                padding: 6px 10px;
+                font-size: 10px;
+                white-space: nowrap;
+                border-radius: 6px;
+            }
+            
+            .header {
+                padding: 12px 20px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .header p {
+                font-size: 11px;
+                margin-bottom: 4px;
+            }
+            
+            .badge {
+                font-size: 11px;
+                padding: 2px 8px;
+            }
+            
+            .controls {
+                padding: 12px 20px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            
+            .search-box {
+                min-width: unset;
+                width: 100%;
+            }
+            
+            select {
+                min-width: unset;
+                width: 100%;
+            }
+            
+            .stats {
+                padding: 8px 20px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 생성형 AI 서비스 대시보드</h1>
+            <p>많이 사용되는 AI 서비스 완전 가이드</p>
+            <div class="badge" id="headerBadge">📊 서비스 로딩 중...</div>
+        </div>
+        
+        <div class="stats" id="stats">
+            통계 계산 중...
+        </div>
+        
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="🔍 서비스 검색...">
+            
+            <select id="categoryFilter">
+                <option value="all">📂 전체 카테고리</option>
+                <option value="Foundation AI">🧠 Foundation AI</option>
+                <option value="텍스트 생성/글쓰기">✍️ 텍스트 생성/글쓰기</option>
+                <option value="이미지 생성">🎨 이미지 생성</option>
+                <option value="동영상 생성">🎬 동영상 생성</option>
+                <option value="음성/오디오">🎤 음성/오디오</option>
+                <option value="음악 생성">🎵 음악 생성</option>
+                <option value="코드 생성">💻 코드 생성</option>
+                <option value="서치">🔎 서치</option>
+                <option value="리서치/학술검색">📚 리서치/학술검색</option>
+                <option value="도식화/마인드맵">🗺️ 도식화/마인드맵</option>
+                <option value="AI Agent">🤖 AI Agent</option>
+                <option value="업무자동화">⚙️ 업무자동화</option>
+                <option value="학습/교육">🎓 학습/교육</option>
+                <option value="데이터분석">📊 데이터분석</option>
+                <option value="디자인">🎨 디자인</option>
+                <option value="프레젠테이션">📽️ 프레젠테이션</option>
+                <option value="웹앱">🌐 웹앱</option>
+                <option value="3D모델링">🎲 3D모델링</option>
+                <option value="대화형 UI/Chatbot">💬 대화형 UI/Chatbot</option>
+            </select>
+            
+            <!-- 추가 AI 서비스 10개 통합됨 -->
+            
+            <select id="sortFilter">
+                <option value="popularity">📈 인기도순</option>
+                <option value="name">🔤 이름순</option>
+                <option value="newest">⭐ 최신순</option>
+            </select>
+        </div>
+        
+        <div class="services-grid" id="servicesGrid"></div>
+    </div>
+    
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle"></div>
+                <div class="modal-company" id="modalCompany"></div>
+            </div>
+            <div class="modal-section">
+                <h3>📝 설명</h3>
+                <p id="modalDescription"></p>
+            </div>
+            <div class="modal-section">
+                <h3>✨ 주요 기능</h3>
+                <p id="modalFeatures"></p>
+            </div>
+            <div class="modal-section">
+                <h3>💰 가격</h3>
+                <p id="modalPrice"></p>
+            </div>
+            <div class="modal-section">
+                <a class="btn btn-visit" id="modalLink" target="_blank" style="width: 100%; margin-top: 10px;">🔗 서비스 바로가기</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const services = [
+            {name:"Grok",company:"xAI",category:"Foundation AI",description:"일론 머스크의 xAI가 개발한 AI 모델, 실시간 검색과 추론 능력 강화",features:"멀티모달 처리, 비디오 생성, 음성 모드, 카메라 인식, 빠른 응답 속도",price:"$22/월 (X Premium)",visitors:"N/A",icon:"G",color:"#000000",url:"https://grok.com/",isNew:false},
+            {name:"Claude",company:"Anthropic",category:"Foundation AI",description:"안전하고 강력한 AI 모델, 긴 컨텍스트와 정확한 분석",features:"긴 컨텍스트, 비전, 안전성 최우선, 정확한 추론, 다국어",price:"무료 / $20/월 (Pro) / $100-200/월 (Max)",visitors:"N/A",icon:"C",color:"#D97757",url:"https://claude.ai"},
+            {name:"Gemini",company:"Google",category:"Foundation AI",description:"구글의 멀티모달 AI 모델, 텍스트·이미지·동영상 처리",features:"멀티모달, 빠른 속도, Google 서비스 연동, 실시간 정보, 다국어",price:"무료 / $19.99/월 (Advanced)",visitors:"N/A",icon:"G",color:"#4285f4",url:"https://gemini.google.com"},
+            {name:"LLaMA",company:"Meta",category:"Foundation AI",description:"Meta의 오픈소스 대형 언어 모델, 자체 배포 가능",features:"오픈소스, 상업 이용 가능, 다양한 크기, 빠른 추론, 커뮤니티",price:"무료",visitors:"N/A",icon:"L",color:"#0084ff",url:"https://llama.meta.com"},
+            {name:"ChatGPT",company:"OpenAI",category:"Foundation AI",description:"가장 인기있는 대화형 AI, 글쓰기·번역·코딩 등 다양한 작업",features:"자연스러운 대화, 코드 생성, 문서 작성, 번역, 요약, 분석",price:"무료 / $20/월 (Plus) / $200/월 (Pro)",visitors:"1.8B",icon:"C",color:"#10a37f",url:"https://chat.openai.com"},
+            {name:"Jasper",company:"Jasper",category:"텍스트 생성/글쓰기",description:"마케팅·비즈니스 콘텐츠 생성 전문 AI",features:"마케팅 템플릿, SEO 최적화, 브랜드 보이스, 팀 협업, 다국어",price:"$39/월~",visitors:"12M",icon:"J",color:"#ff4785",url:"https://jasper.ai"},
+            {name:"Copy.ai",company:"Copy.ai",category:"텍스트 생성/글쓰기",description:"AI 기반 광고 카피, 이메일, SNS 콘텐츠 자동 생성",features:"100+ 템플릿, 다국어, 톤 커스터마이징, 빠른 생성, 협업",price:"무료 / $20/월~",visitors:"8M",icon:"CP",color:"#6366f1",url:"https://copy.ai"},
+            {name:"Midjourney",company:"Midjourney",category:"이미지 생성",description:"최고 품질의 AI 이미지 생성, 예술적 표현에 특화",features:"고품질 이미지, 스타일 다양성, 커뮤니티, 빠른 생성, 세밀한 제어",price:"$10/월 (기본) ~ $60/월 (프로)",visitors:"45M",icon:"M",color:"#000000",url:"https://midjourney.com"},
+            {name:"DALL-E",company:"OpenAI",category:"이미지 생성",description:"정교한 텍스트-이미지 생성",features:"자연어 이해, ChatGPT 통합, 고해상도, 빠른 생성, 다양한 스타일",price:"$20/월 (ChatGPT Plus)",visitors:"N/A",icon:"D",color:"#10a37f",url:"https://openai.com/dall-e"},
+            {name:"Stable Diffusion",company:"Stability AI",category:"이미지 생성",description:"오픈소스 이미지 생성 모델, 자유도 높음",features:"오픈소스, LoRA 지원, 빠른 생성, 커뮤니티, 자체 배포 가능",price:"무료",visitors:"25M",icon:"SD",color:"#9b59b6",url:"https://huggingface.co/stabilityai"},
+            {name:"Recraft",company:"Recraft",category:"이미지 생성",description:"브랜드 일관성 있는 AI 디자인, 벡터 지원",features:"벡터 그래픽, 브랜드 스타일, 편집 가능, 품질 높음, 커스텀",price:"무료 / $20/월",visitors:"5M",icon:"R",color:"#ff6b35",url:"https://recraft.ai"},
+            {name:"MixBoard",company:"Google",category:"이미지 생성",description:"AI 기반 창의적 화이트보드, 아이디어 시각화 도구",features:"멀티 이미지 동시 조작, 자연어 편집, 디자인 비교, 협업",price:"무료 (베타)",visitors:"N/A",icon:"MB",color:"#4285f4",url:"https://labs.google/mixboard",isNew:true},
+            {name:"Sora",company:"OpenAI",category:"동영상 생성",description:"OpenAI의 텍스트-비디오 생성 모델",features:"고품질 영상, 물리적 정확성, 복잡한 장면, 긴 시퀀스, 다양한 스타일",price:"베타 단계 (곧 상용화)",visitors:"N/A",icon:"So",color:"#10a37f",url:"https://openai.com/sora"},
+            {name:"Runway",company:"Runway",category:"동영상 생성",description:"텍스트와 이미지로 영상 생성, 편집 AI 도구",features:"텍스트-비디오, 이미지-비디오, AI 편집, 실시간, 영상 편집",price:"$12/월~",visitors:"18M",icon:"Rw",color:"#00c4cc",url:"https://runwayml.com"},
+            {name:"Synthesia",company:"Synthesia",category:"동영상 생성",description:"AI 아바타로 영상 제작, 다국어 지원",features:"AI 아바타, 140+ 언어, 템플릿, 기업용, 빠른 제작",price:"$29/월~",visitors:"8M",icon:"Sy",color:"#6366f1",url:"https://synthesia.io"},
+            {name:"Veo",company:"Google",category:"동영상 생성",description:"구글의 영상 생성 모델, 현실적인 영상",features:"고품질 영상, 물리 시뮬레이션, 긴 시퀀스, 세밀한 제어",price:"베타 단계",visitors:"N/A",icon:"V",color:"#4285f4",url:"https://deepmind.google/technologies/veo"},
+            {name:"ElevenLabs",company:"ElevenLabs",category:"음성/오디오",description:"가장 자연스러운 AI 음성 합성, 감정 표현 가능",features:"감정 표현, 음성 복제, 다국어, 실시간 생성, 자연스러운 음성",price:"무료 / $11/월~",visitors:"25M",icon:"11",color:"#000000",url:"https://elevenlabs.io"},
+            {name:"Murf AI",company:"Murf",category:"음성/오디오",description:"스튜디오 품질 AI 보이스오버",features:"120+ 음성, 감정 조절, 타이밍 제어, 팀 협업, 다국어",price:"$19/월~",visitors:"6M",icon:"Mu",color:"#ff5722",url:"https://murf.ai"},
+            {name:"Play.ht",company:"Play.ht",category:"음성/오디오",description:"AI 음성 생성 및 복제 플랫폼",features:"900+ 음성, 음성 복제, 발음 조정, API, 멀티언어",price:"$31/월~",visitors:"4M",icon:"Ph",color:"#7c3aed",url:"https://play.ht"},
+            {name:"Suno",company:"Suno",category:"음악 생성",description:"텍스트로 완성도 높은 음악 생성",features:"가사+멜로디 생성, 다양한 장르, 보컬, 악기 조정",price:"무료 / $10/월",visitors:"15M",icon:"Su",color:"#ff006e",url:"https://suno.ai"},
+            {name:"Udio",company:"Udio",category:"음악 생성",description:"고품질 AI 음악 생성 플랫폼",features:"전문가 수준 품질, 장르 다양성, 긴 트랙, 커스터마이징",price:"무료 / $10/월",visitors:"8M",icon:"U",color:"#00d9ff",url:"https://udio.com"},
+            {name:"GitHub Copilot",company:"GitHub",category:"코드 생성",description:"IDE 통합 AI 코딩 어시스턴트",features:"실시간 제안, 멀티 언어, IDE 통합, 보안 스캔, 협업",price:"$10/월 (Pro) / $39/월 (Pro+)",visitors:"N/A",icon:"GC",color:"#238636",url:"https://github.com/features/copilot"},
+            {name:"Cursor",company:"Cursor",category:"코드 생성",description:"AI 기반 코드 에디터",features:"AI 편집, 코드베이스 이해, 자동 완성, 리팩토링, 빠른 검색",price:"$20/월 (Pro) / $200/월 (Ultra)",visitors:"5M",icon:"Cu",color:"#000000",url:"https://cursor.sh"},
+            {name:"Replit",company:"Replit",category:"코드 생성",description:"클라우드 개발 환경의 AI 코파일럿",features:"협업 개발, 자동 배포, 멀티 언어, 템플릿, 실시간 협업",price:"무료 / $10/월 (Pro)",visitors:"22M",icon:"Rp",color:"#f26207",url:"https://replit.com"},
+            {name:"Perplexity",company:"Perplexity",category:"서치",description:"AI 기반 검색, 실시간 웹 검색과 출처 제공",features:"실시간 검색, 출처 인용, Pro Search, 멀티모달, 정확성",price:"무료 / $20/월 (Pro)",visitors:"95M",icon:"P",color:"#20808d",url:"https://perplexity.ai"},
+            {name:"Grok",company:"xAI",category:"서치",description:"X 통합 AI 검색, 실시간 정보 및 뉴스",features:"실시간 검색, X 정보 활용, 추론 기반, 다양한 스타일, 신뢰도",price:"$22/월 (X Premium)",visitors:"N/A",icon:"G",color:"#000000",url:"https://grok.com/"},
+            {name:"Felo",company:"Felo",category:"서치",description:"다국어 AI 검색 엔진",features:"실시간 검색, 다국어 지원, 요약 제공, 정확성, 빠른 응답",price:"무료",visitors:"N/A",icon:"Fe",color:"#00b4d8",url:"https://felo.ai"},
+            {name:"Elicit",company:"Elicit",category:"리서치/학술검색",description:"AI 기반 연구 논문 검색 및 분석",features:"논문 요약, 데이터 추출, 문헌 리뷰, Q&A, 연구 지원",price:"무료 / $10/월",visitors:"3M",icon:"El",color:"#6366f1",url:"https://elicit.org"},
+            {name:"SciSpace",company:"SciSpace",category:"리서치/학술검색",description:"논문 읽기와 이해를 돕는 AI 도구",features:"논문 설명, Q&A, 하이라이트, 참고문헌, 협업",price:"무료 / $20/월",visitors:"5M",icon:"SS",color:"#0052cc",url:"https://typeset.io"},
+            {name:"ResearchPal",company:"ResearchPal",category:"리서치/학술검색",description:"논문 검색 및 문헌 관리 AI",features:"스마트 검색, 논문 관리, 인용 생성, 협업, 분석",price:"무료 / $10/월",visitors:"N/A",icon:"RP",color:"#16a34a",url:"https://researchpal.co"},
+            {name:"Whimsical",company:"Whimsical",category:"도식화/마인드맵",description:"AI 기반 마인드맵 및 다이어그램 생성",features:"자동 레이아웃, 협업, 템플릿, 통합, 다양한 다이어그램",price:"무료 / $10/월",visitors:"2M",icon:"Wh",color:"#9333ea",url:"https://whimsical.com"},
+            {name:"MindMap",company:"MindMap AI",category:"도식화/마인드맵",description:"AI 코파일럿과 함께하는 인스턴트 마인드맵",features:"즉시 생성, AI 제안, 협업, 내보내기, 실시간 편집",price:"무료 / $9/월",visitors:"N/A",icon:"MM",color:"#06b6d4",url:"https://mindmap.ai"},
+            {name:"Napkin",company:"Napkin",category:"도식화/마인드맵",description:"텍스트를 자동으로 시각적 다이어그램으로 변환",features:"자동 시각화, 다양한 스타일, 편집 가능, 고품질, 다이어그램",price:"무료 / $10/월",visitors:"N/A",icon:"Na",color:"#f59e0b",url:"https://napkin.ai"},
+            {name:"DiagramGPT",company:"Eraser",category:"도식화/마인드맵",description:"자연어로 자동 다이어그램 생성",features:"ERD, 아키텍처, 시퀀스 다이어그램, 편집 가능, 협업",price:"무료 / $10/월",visitors:"N/A",icon:"DG",color:"#8b5cf6",url:"https://eraser.io"},
+            {name:"Workspace Studio",company:"Google",category:"업무자동화",description:"Google Workspace 내 AI 에이전트 생성 플랫폼",features:"자연어 에이전트, Gmail·Sheets 통합, 복잡한 워크플로우, 자동화",price:"Business Starter 이상 포함",visitors:"N/A",icon:"WS",color:"#4285f4",url:"https://studio.workspace.google.com",isNew:true},
+            {name:"ChatGPT",company:"OpenAI",category:"AI Agent",description:"커스텀 GPTs와 Actions로 자동화 구현",features:"커스텀 GPTs, API 통합, 플러그인, 지식 베이스, 자동화",price:"무료 / $20/월 (Plus)",visitors:"1.8B",icon:"C",color:"#10a37f",url:"https://chat.openai.com"},
+            {name:"n8n",company:"n8n",category:"업무자동화",description:"오픈소스 워크플로우 자동화 플랫폼",features:"400+ 통합, 노코드, 셀프 호스팅, AI 노드, 복잡한 워크플로우",price:"무료 / $20/월",visitors:"2M",icon:"n8",color:"#ea4b71",url:"https://n8n.io"},
+            {name:"Make",company:"Make",category:"업무자동화",description:"고급 자동화 플랫폼",features:"1000+ 앱 연동, 비주얼 빌더, 복잡한 로직, 템플릿, 협업",price:"무료 / $9/월~",visitors:"5M",icon:"Mk",color:"#6d28d9",url:"https://make.com"},
+            {name:"NotebookLM",company:"Google",category:"학습/교육",description:"문서 기반 AI 연구 도구, 오디오 개요 생성",features:"문서 분석, 요약, Q&A, 팟캐스트 생성, 협업",price:"무료",visitors:"N/A",icon:"NL",color:"#4285f4",url:"https://notebooklm.google"},
+            {name:"Khan Academy",company:"Khan Academy",category:"학습/교육",description:"AI 개인 튜터, 학생 맞춤 학습",features:"개인 학습, 개념 설명, 연습 문제, 진도 추적, 다국어",price:"무료",visitors:"80M",icon:"KA",color:"#14bf96",url:"https://khanacademy.org"},
+            {name:"Julius",company:"Julius",category:"데이터분석",description:"데이터 분석 및 시각화 AI",features:"데이터 업로드, 차트 생성, 통계 분석, Python 실행, 협업",price:"무료 / $20/월",visitors:"2M",icon:"Ju",color:"#6366f1",url:"https://julius.ai"},
+            {name:"Tableau",company:"Salesforce",category:"데이터분석",description:"Einstein AI 통합 BI 플랫폼",features:"자동 인사이트, 자연어 쿼리, 예측 분석, 대시보드, 협업",price:"$70/월~",visitors:"N/A",icon:"Ta",color:"#e97627",url:"https://tableau.com"},
+            {name:"Canva",company:"Canva",category:"디자인",description:"AI 디자인 도구, Magic Studio 기능",features:"텍스트-이미지, 배경 제거, 크기 조정, 템플릿, 협업",price:"무료 / $180/년 (Pro)",visitors:"180M",icon:"Ca",color:"#00c4cc",url:"https://canva.com"},
+            {name:"Adobe",company:"Adobe",category:"디자인",description:"Adobe의 생성형 AI, Creative Cloud 통합",features:"텍스트-이미지, 리터칭, 벡터 생성, 템플릿, 전문가용",price:"Creative Cloud 포함",visitors:"N/A",icon:"AF",color:"#ff0000",url:"https://firefly.adobe.com"},
+            {name:"Gamma",company:"Gamma",category:"프레젠테이션",description:"AI로 자동 프레젠테이션 생성",features:"텍스트-슬라이드, 디자인 자동화, 협업, 반응형, 템플릿",price:"무료 / $10/월",visitors:"8M",icon:"Ga",color:"#7c3aed",url:"https://gamma.app"},
+            {name:"Beautiful.ai",company:"Beautiful.ai",category:"프레젠테이션",description:"스마트 슬라이드 디자인 자동화",features:"자동 레이아웃, 템플릿, 팀 협업, 브랜딩, 빠른 제작",price:"$12/월~",visitors:"3M",icon:"Ba",color:"#ff6b6b",url:"https://beautiful.ai"},
+            {name:"Opal",company:"Google",category:"업무자동화",description:"자연어로 AI 미니앱 생성, 노코드 플랫폼",features:"자연어 기반, 시각적 편집, Gemini 통합, 템플릿, 자동화",price:"무료 (베타)",visitors:"N/A",icon:"OP",color:"#4285f4",url:"https://labs.google/opal",isNew:true},
+            {name:"Dify",company:"Dify",category:"AI Agent",description:"오픈소스 LLM 앱 개발 플랫폼",features:"노코드 UI, RAG 파이프라인, 다양한 모델, 셀프 호스팅, 협업",price:"무료 / 클라우드 유료",visitors:"N/A",icon:"Df",color:"#7c3aed",url:"https://dify.ai",isNew:true},
+            {name:"Lovable",company:"Lovable",category:"웹앱",description:"AI로 풀스택 웹앱 자동 생성",features:"텍스트-앱, 프론트+백엔드, 배포, 편집 가능, 협업",price:"$20/월~",visitors:"N/A",icon:"Lo",color:"#ec4899",url:"https://lovable.dev"},
+            {name:"Luma",company:"Luma Labs",category:"3D모델링",description:"사진으로 3D 모델 생성",features:"포토그래메트리, NeRF, 리얼리스틱 3D, 비디오-3D, 정확성",price:"무료 / $30/월",visitors:"12M",icon:"L",color:"#ff6b9d",url:"https://lumalabs.ai"},
+            {name:"Meshy",company:"Meshy",category:"3D모델링",description:"텍스트/이미지로 3D 모델 생성",features:"텍스트-3D, 이미지-3D, 텍스처링, 내보내기, 빠른 생성",price:"무료 / $20/월",visitors:"2M",icon:"Me",color:"#8b5cf6",url:"https://meshy.ai"},
+            {name:"Spline",company:"Spline",category:"3D모델링",description:"브라우저 기반 3D 디자인 도구",features:"3D 모델링, 애니메이션, AI 생성, 웹 임베드, 협업",price:"무료 / $9/월",visitors:"3M",icon:"Sp",color:"#4f46e5",url:"https://spline.design"},
+            {name:"Typebot",company:"Typebot",category:"대화형 UI/Chatbot",description:"오픈소스 대화형 채팅봇 빌더",features:"비주얼 편집, API 연동, 다국어, 셀프 호스팅, 협업",price:"무료 / 호스팅 유료",visitors:"N/A",icon:"Tb",color:"#00d9ff",url:"https://typebot.io",isNew:true},
+            {name:"GenSpark",company:"GenSpark",category:"AI Agent",description:"올인원 AI 워크스페이스, 전화 통화·동영상·슬라이드·조사 자동화",features:"자율 실행, 전화 통화, 80+ 도구, 9개 LLM 혼합, 콘텐츠 생성",price:"무료 / $50/월~",visitors:"2M",icon:"GS",color:"#ff6b35",url:"https://www.genspark.im",isNew:true},
+            {name:"Manus",company:"Manus",category:"AI Agent",description:"AI 워크플로우 자동화, 복잡한 업무 처리 에이전트",features:"멀티에이전트, 자율 계획 및 실행, 웹 자동화, 코드 생성, 결과 검증",price:"무료 / $20/월~",visitors:"N/A",icon:"Ma",color:"#6366f1",url:"https://manus.im",isNew:true},
+            {name:"Flow",company:"Google",category:"동영상 생성",description:"Google의 영상 생성 AI 플랫폼, Veo 3 기반 고품질 영상 제작",features:"Flow Veo 3, 네이티브 오디오, 4K 품질, 자연스러운 움직임, 멀티모달",price:"무료 / $15/월 (AI Pro)",visitors:"N/A",icon:"Fl",color:"#4285f4",url:"https://flow.google.com",isNew:true},
+            {name:"Antigravity",company:"Google",category:"코드 생성",description:"에이전트 우선 개발 플랫폼, AI가 자율적으로 코딩·테스트·검증",features:"에이전트 매니저, 다중 에이전트, Artifacts, 브라우저 통합, Gemini 3 기반",price:"무료 (공개 프리뷰)",visitors:"N/A",icon:"AG",color:"#ea4b71",url:"https://antigravity.google",isNew:true},
+        ];
+
+        let filteredServices = [...services];
+
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            if (filteredServices.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><h3>검색 결과가 없습니다</h3><p>다른 키워드로 검색해보세요</p></div>';
+                return;
+            }
+            grid.innerHTML = filteredServices.map(s => `<div class="service-card"><div class="service-icon" style="background: ${s.color}">${s.icon}</div><div class="service-info"><div class="service-name">${s.name}${s.isNew ? '<span class="new-badge">NEW</span>' : ''}</div><div class="service-company">${s.company}</div></div><div class="service-actions"><button class="btn btn-detail" onclick="showDetail('${s.name}')">상세보기</button><a href="${s.url}" class="btn btn-visit" target="_blank">바로가기</a></div></div>`).join('');
+            const total = filteredServices.length;
+            const cats = new Set(filteredServices.map(s => s.category)).size;
+            document.getElementById('stats').textContent = `표시 중: ${total}개 서비스 | ${cats}개 카테고리 | 마지막 업데이트: 2026.01.09`;
+        }
+
+        function showDetail(n) {
+            const s = services.find(x => x.name === n);
+            if (!s) return;
+            document.getElementById('modalTitle').textContent = s.name + (s.isNew ? ' 🆕' : '');
+            document.getElementById('modalCompany').textContent = s.company;
+            document.getElementById('modalDescription').textContent = s.description;
+            document.getElementById('modalFeatures').textContent = s.features;
+            document.getElementById('modalPrice').textContent = s.price;
+            document.getElementById('modalLink').href = s.url;
+            document.getElementById('detailModal').style.display = 'block';
+        }
+
+        function closeModal() { document.getElementById('detailModal').style.display = 'none'; }
+        document.getElementById('detailModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+        function filter() {
+            const t = document.getElementById('searchBox').value.toLowerCase();
+            const c = document.getElementById('categoryFilter').value;
+            const s = document.getElementById('sortFilter').value;
+            filteredServices = services.filter(x => (x.name.toLowerCase().includes(t) || x.company.toLowerCase().includes(t) || x.description.toLowerCase().includes(t)) && (c === 'all' || x.category === c));
+            if (s === 'name') filteredServices.sort((a, b) => a.name.localeCompare(b.name));
+            else if (s === 'newest') filteredServices.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+            renderServices();
+        }
+
+        // 초기 통계 계산
+        function updateStats() {
+            const totalServices = services.length;
+            const totalCategories = new Set(services.map(s => s.category)).size;
+            document.getElementById('headerBadge').textContent = `📊 ${totalServices}개 서비스 | ${totalCategories}개 카테고리`;
+            document.getElementById('stats').textContent = `총 ${totalServices}개 서비스 | ${totalCategories}개 카테고리 | 업데이트: 2026.01.09`;
+        }
+
+        document.getElementById('searchBox').addEventListener('input', filter);
+        document.getElementById('categoryFilter').addEventListener('change', filter);
+        document.getElementById('sortFilter').addEventListener('change', filter);
+        updateStats();
+        renderServices();
+    </script>
+</body>
+</html>
